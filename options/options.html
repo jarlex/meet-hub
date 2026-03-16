@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meet Hub - Configuracion</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Meet Hub</h1>
+      <p class="subtitle">Configuracion de la extension</p>
+    </header>
+
+    <form id="config-form" novalidate>
+      <!-- ntfy.sh Topic -->
+      <section class="form-section">
+        <label for="ntfy-topic">Topico ntfy.sh</label>
+        <input
+          type="text"
+          id="ntfy-topic"
+          name="ntfyTopic"
+          placeholder="meethub-equipo-abc123"
+          pattern="[a-zA-Z0-9\-]+"
+          required
+        >
+        <span class="field-error" id="ntfy-topic-error"></span>
+        <p class="field-hint">Identificador compartido entre el equipo. Solo letras, numeros y guiones.</p>
+      </section>
+
+      <!-- Display Name -->
+      <section class="form-section">
+        <label for="display-name">Nombre para mostrar</label>
+        <input
+          type="text"
+          id="display-name"
+          name="displayName"
+          placeholder="Tu nombre"
+          required
+        >
+        <span class="field-error" id="display-name-error"></span>
+        <p class="field-hint">Se mostrara como reportero de participantes en las salas.</p>
+      </section>
+
+      <!-- Room List -->
+      <section class="form-section">
+        <label>Salas de Meet</label>
+        <p class="field-hint">Cada sala necesita un nombre y su codigo de Meet (formato: abc-defg-hij).</p>
+
+        <div id="room-list"></div>
+
+        <button type="button" id="add-room-btn" class="btn btn-secondary">+ Agregar sala</button>
+      </section>
+
+      <!-- Save -->
+      <div class="form-actions">
+        <button type="submit" id="save-btn" class="btn btn-primary">Guardar</button>
+        <span id="save-status" class="save-status"></span>
+      </div>
+    </form>
+  </div>
+
+  <script src="../config.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

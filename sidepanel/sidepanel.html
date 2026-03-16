@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meet Hub</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <header>
+    <div class="header-title">
+      <span class="header-dot status-dot unknown"></span>
+      <h1>Meet Hub</h1>
+    </div>
+    <a href="#" id="config-link" title="Configuracion">&#9881; Config</a>
+  </header>
+
+  <main id="room-list">
+    <!-- Room cards rendered by sidepanel.js -->
+    <p class="placeholder">Cargando salas...</p>
+  </main>
+
+  <!-- Setup prompt (hidden by default, shown when no topic configured) -->
+  <div id="setup-prompt" class="setup-prompt hidden">
+    <div class="setup-icon">&#9881;</div>
+    <p class="setup-title">Configura Meet Hub</p>
+    <p class="setup-text">Necesitas configurar el topico de ntfy.sh para sincronizar con tu equipo.</p>
+    <a href="#" id="setup-link" class="btn-setup">Abrir configuracion</a>
+  </div>
+
+  <footer>
+    <span id="connection-status">
+      <span class="conn-dot disconnected"></span>
+      Desconectado
+    </span>
+    <span id="last-update"></span>
+  </footer>
+
+  <script src="../config.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>
