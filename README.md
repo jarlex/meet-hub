@@ -1,24 +1,24 @@
 # Meet Hub
 
-**Extensión de Chrome para monitorear salas de Google Meet en tiempo real.**
+**Chrome Extension for monitoring Google Meet rooms in real time.**
 
-Visualiza de un vistazo qué salas están ocupadas, quién está en cada una, y unite con un click — todo sincronizado entre el equipo via [ntfy.sh](https://ntfy.sh).
-
----
-
-## Características
-
-- Panel lateral persistente con el estado de todas las salas configuradas
-- Detección automática de participantes cuando tenés una pestaña de Meet abierta
-- Sincronización en tiempo real entre usuarios via ntfy.sh (sin servidor propio)
-- Indicadores visuales de estado: ocupada (verde), vacía (gris), sin datos (amarillo)
-- Botón "Unirse" para entrar a cualquier sala con un click
-- Página de configuración para tópico ntfy, nombre y lista de salas
-- Vanilla JS puro — sin build, sin framework, sin dependencias
+See at a glance which rooms are occupied, who is in each one, and join with a single click — all synced across your team via [ntfy.sh](https://ntfy.sh).
 
 ---
 
-## Vista del Side Panel
+## Features
+
+- Persistent side panel showing the status of all configured rooms
+- Automatic participant detection when you have a Meet tab open
+- Real-time sync between users via ntfy.sh (no self-hosted server required)
+- Visual status indicators: occupied (green), empty (gray), no data (yellow)
+- "Join" button to enter any room with one click
+- Settings page for ntfy topic, display name, and room list
+- Pure vanilla JS — no build step, no framework, no dependencies
+
+---
+
+## Side Panel Preview
 
 ```
 ┌─────────────────────────────────┐
@@ -26,45 +26,45 @@ Visualiza de un vistazo qué salas están ocupadas, quién está en cada una, y 
 ├─────────────────────────────────┤
 │                                 │
 │  ┌───────────────────────────┐  │
-│  │ ● Sala General        (3) │  │  ← verde = ocupada
+│  │ ● General Room        (3) │  │  ← green = occupied
 │  │   Alice, Bob, Carol       │  │
-│  │               [Unirse →]  │  │
+│  │                 [Join →]  │  │
 │  └───────────────────────────┘  │
 │                                 │
 │  ┌───────────────────────────┐  │
-│  │ ● Sala Dev            (0) │  │  ← gris = vacía
-│  │   (vacía)                 │  │
-│  │               [Unirse →]  │  │
+│  │ ● Dev Room            (0) │  │  ← gray = empty
+│  │   (empty)                 │  │
+│  │                 [Join →]  │  │
 │  └───────────────────────────┘  │
 │                                 │
 │  ┌───────────────────────────┐  │
-│  │ ● Sala Diseño         (?) │  │  ← amarillo = sin datos
-│  │   Sin datos               │  │
-│  │               [Unirse →]  │  │
+│  │ ● Design Room         (?) │  │  ← yellow = no data
+│  │   No data                 │  │
+│  │                 [Join →]  │  │
 │  └───────────────────────────┘  │
 │                                 │
 ├─────────────────────────────────┤
-│  ● Conectado  │  Última: 5s    │
+│  ● Connected  │  Last: 5s ago  │
 └─────────────────────────────────┘
 ```
 
 ---
 
-## Arquitectura
+## Architecture
 
 ```
-┌─── Chrome del Usuario A ──────────────────────────────────┐
+┌─── User A's Chrome ────────────────────────────────────────┐
 │                                                            │
 │  meet.google.com/abc-defg-hij          Side Panel          │
 │  ┌───────────────────┐          ┌────────────────────┐     │
 │  │  Content Script    │──msg──▶ │  Service Worker     │     │
-│  │  - MutationObserver│         │  - rutea mensajes   │     │
-│  │  - lee DOM         │         │  - POST a ntfy.sh   │     │
+│  │  - MutationObserver│         │  - routes messages  │     │
+│  │  - reads DOM       │         │  - POSTs to ntfy.sh │     │
 │  │  - heartbeat 15s   │         └────────┬───────────┘     │
 │  └───────────────────┘                   │                 │
 │                                ┌─────────▼──────────┐      │
 │                                │  Side Panel UI      │      │
-│                                │  - renderiza salas  │      │
+│                                │  - renders rooms    │      │
 │                                │  - WebSocket ntfy   │◄──┐ │
 │                                └─────────────────────┘   │ │
 └──────────────────────────────────────────────────────────┘ │
@@ -74,127 +74,127 @@ Visualiza de un vistazo qué salas están ocupadas, quién está en cada una, y 
                       │   /{topic}/ws    │────────────────────┘
                       └────────┬─────────┘
                                │ WebSocket
-┌─── Chrome del Usuario B ─────▼───────────────────────────┐
-│                    ┌──────────────────┐                    │
-│                    │  Side Panel       │                    │
-│                    │  - ve los datos   │                    │
-│                    │    del Usuario A  │                    │
-│                    │  - [Unirse]       │                    │
-│                    └──────────────────┘                    │
-└───────────────────────────────────────────────────────────┘
+┌─── User B's Chrome ──────────▼──────────────────────────┐
+│                    ┌──────────────────┐                   │
+│                    │  Side Panel       │                   │
+│                    │  - sees data from │                   │
+│                    │    User A         │                   │
+│                    │  - [Join]         │                   │
+│                    └──────────────────┘                   │
+└──────────────────────────────────────────────────────────┘
 ```
 
-**Flujo resumido**: Content Script extrae participantes del DOM → Service Worker rutea el mensaje al Side Panel y lo publica en ntfy.sh → los Side Panels de otros usuarios reciben la actualización via WebSocket.
+**Flow summary**: Content Script extracts participants from the DOM → Service Worker routes the message to the Side Panel and publishes it to ntfy.sh → other users' Side Panels receive the update via WebSocket.
 
 ---
 
-## Prerrequisitos
+## Prerequisites
 
-- **Google Chrome 110+** (requerido para la API de Side Panel)
-- **Cuenta de Google Workspace** con acceso a Google Meet
-- Conexión a internet (para sincronización via ntfy.sh)
+- **Google Chrome 110+** (required for the Side Panel API)
+- **Google Workspace account** with access to Google Meet
+- Internet connection (for sync via ntfy.sh)
 
 ---
 
-## Instalación
+## Installation
 
-1. Descargá o cloná el repositorio:
+1. Download or clone the repository:
    ```bash
-   git clone <url-del-repo>
+   git clone <repo-url>
    ```
 
-2. Abrí Chrome y navegá a `chrome://extensions`
+2. Open Chrome and navigate to `chrome://extensions`
 
-3. Activá el **Modo desarrollador** (esquina superior derecha)
+3. Enable **Developer Mode** (top-right corner)
 
-4. Hacé click en **Cargar descomprimida** y seleccioná la carpeta `meet-hub/`
+4. Click **Load unpacked** and select the `meet-hub/` folder
 
-5. La extensión aparece en la barra de herramientas. Hacé click en el ícono para abrir el Side Panel.
+5. The extension will appear in the toolbar. Click the icon to open the Side Panel.
 
-> **Nota**: Chrome muestra un aviso de "modo desarrollador" al iniciar. Es normal para extensiones no publicadas en la Web Store — se puede descartar.
-
----
-
-## Configuración
-
-Hacé click en **⚙ Config** en el header del Side Panel (o click derecho en el ícono → Opciones).
-
-### Tópico ntfy.sh
-
-Un identificador compartido entre todo el equipo. Todos los miembros deben usar el mismo tópico.
-
-- Solo letras, números y guiones
-- Ejemplo: `meethub-equipo-abc123`
-- Funciona como una "contraseña ligera" — cualquiera que conozca el tópico puede suscribirse
-
-### Nombre para mostrar
-
-Tu nombre como aparecerá en los reportes de participantes. Se envía como `reporter` en los mensajes.
-
-### Salas de Meet
-
-Cada sala necesita:
-- **Nombre**: identificador visual (ej: "Sala General")
-- **Código**: el código de la URL de Meet, formato `xxx-xxxx-xxx` (ej: `abc-defg-hij`)
-
-Podés agregar o eliminar salas según las necesidades del equipo.
+> **Note**: Chrome displays a "developer mode" warning on startup. This is normal for extensions not published on the Web Store — it can be safely dismissed.
 
 ---
 
-## Uso
+## Configuration
 
-1. **Abrí el Side Panel** haciendo click en el ícono de Meet Hub
-2. Las salas configuradas aparecen como tarjetas con su estado actual
-3. **Para reportar participantes**: simplemente abrí una sala de Meet en una pestaña — el Content Script detecta automáticamente quién está en la sala
-4. **Para ver quién está**: mirá el Side Panel — muestra los datos reportados por vos y por el resto del equipo
-5. **Para unirte a una sala**: hacé click en **Unirse** en la tarjeta de la sala
+Click **⚙ Config** in the Side Panel header (or right-click the extension icon → Options).
 
-### Indicadores de estado
+### ntfy.sh Topic
 
-| Color | Significado |
-|-------|-------------|
-| Verde | Sala ocupada — hay participantes |
-| Gris | Sala vacía — 0 participantes reportados |
-| Amarillo | Sin datos — no se recibieron actualizaciones en los últimos 60 segundos |
+A shared identifier used by the entire team. All members must use the same topic.
 
----
+- Only letters, numbers, and hyphens
+- Example: `meethub-team-abc123`
+- Acts as a "lightweight password" — anyone who knows the topic can subscribe
 
-## Cómo funciona
+### Display Name
 
-### Detección de participantes
+Your name as it will appear in participant reports. It is sent as `reporter` in messages.
 
-El **Content Script** se inyecta en páginas de Google Meet (`meet.google.com/*-*-*`). Usa `MutationObserver` para detectar cambios en la lista de participantes y selectores resilientes (`[data-participant-id]`, `[role="listitem"]`, etc.) en lugar de clases CSS ofuscadas que Google cambia frecuentemente.
+### Meet Rooms
 
-### Sincronización
+Each room requires:
+- **Name**: a visual label (e.g., "General Room")
+- **Code**: the code from the Meet URL, format `xxx-xxxx-xxx` (e.g., `abc-defg-hij`)
 
-Cada 15 segundos (heartbeat), el Content Script envía el estado actual al **Service Worker**, que lo publica como JSON en un tópico de ntfy.sh via HTTP POST. Los Side Panels de todos los usuarios se suscriben al mismo tópico via WebSocket (`wss://ntfy.sh/{topic}/ws`).
-
-### Staleness (datos obsoletos)
-
-Si una sala no recibe actualizaciones en 60 segundos, se marca como "sin datos" (amarillo). Esto cubre los casos donde alguien cierra la pestaña de Meet sin que la extensión lo detecte.
-
-### Reconciliación
-
-Cuando llegan múltiples reportes para la misma sala, gana el timestamp más reciente. Los datos locales (del Content Script propio) y los remotos (via ntfy.sh) se tratan igual.
+You can add or remove rooms as your team's needs change.
 
 ---
 
-## Estructura del proyecto
+## Usage
+
+1. **Open the Side Panel** by clicking the Meet Hub icon
+2. Configured rooms appear as cards showing their current status
+3. **To report participants**: simply open a Meet room in a tab — the Content Script automatically detects who is in the room
+4. **To see who's there**: check the Side Panel — it displays data reported by you and the rest of your team
+5. **To join a room**: click **Join** on the room card
+
+### Status Indicators
+
+| Color  | Meaning |
+|--------|---------|
+| Green  | Room occupied — there are participants |
+| Gray   | Room empty — 0 participants reported |
+| Yellow | No data — no updates received in the last 60 seconds |
+
+---
+
+## How It Works
+
+### Participant Detection
+
+The **Content Script** is injected into Google Meet pages (`meet.google.com/*-*-*`). It uses `MutationObserver` to detect changes in the participant list and relies on resilient selectors (`[data-participant-id]`, `[role="listitem"]`, etc.) instead of obfuscated CSS classes that Google changes frequently.
+
+### Synchronization
+
+Every 15 seconds (heartbeat), the Content Script sends the current state to the **Service Worker**, which publishes it as JSON to an ntfy.sh topic via HTTP POST. The Side Panels of all users subscribe to the same topic via WebSocket (`wss://ntfy.sh/{topic}/ws`).
+
+### Staleness (Stale Data)
+
+If a room receives no updates within 60 seconds, it is marked as "no data" (yellow). This covers cases where someone closes the Meet tab without the extension detecting it.
+
+### Reconciliation
+
+When multiple reports arrive for the same room, the most recent timestamp wins. Local data (from the user's own Content Script) and remote data (via ntfy.sh) are treated equally.
+
+---
+
+## Project Structure
 
 ```
 meet-hub/
-├── manifest.json           # Manifest V3: permisos, content scripts, side panel
-├── config.js               # Constantes compartidas, configuración por defecto
-├── service-worker.js       # Background: ruteo de mensajes, publicación a ntfy.sh, ciclo de vida de tabs
-├── content-script.js       # Inyectado en Meet: scraping DOM, MutationObserver, heartbeat
+├── manifest.json           # Manifest V3: permissions, content scripts, side panel
+├── config.js               # Shared constants and default configuration
+├── service-worker.js       # Background: message routing, ntfy.sh publishing, tab lifecycle
+├── content-script.js       # Injected into Meet: DOM scraping, MutationObserver, heartbeat
 ├── sidepanel/
-│   ├── sidepanel.html      # Estructura del panel lateral
-│   ├── sidepanel.js        # Lógica: WebSocket, gestión de estado, renderizado
-│   └── sidepanel.css       # Estilos del panel
+│   ├── sidepanel.html      # Side panel markup
+│   ├── sidepanel.js        # Logic: WebSocket, state management, rendering
+│   └── sidepanel.css       # Panel styles
 ├── options/
-│   ├── options.html        # Página de configuración
-│   ├── options.js          # Lógica: carga/guardado en chrome.storage.local, validación
-│   └── options.css         # Estilos de opciones
+│   ├── options.html        # Settings page
+│   ├── options.js          # Logic: load/save via chrome.storage.local, validation
+│   └── options.css         # Settings page styles
 └── icons/
     ├── icon16.png
     ├── icon48.png
@@ -203,30 +203,30 @@ meet-hub/
 
 ---
 
-## Limitaciones
+## Limitations
 
-- **Solo reporta salas que alguien del equipo tiene abiertas**: si nadie tiene la pestaña de una sala, su estado es "sin datos"
-- **Depende de la estructura DOM de Google Meet**: si Google cambia los selectores, el scraping puede dejar de funcionar (los selectores están diseñados para ser resilientes, pero no es infalible)
-- **ntfy.sh como único canal de sync**: si ntfy.sh tiene downtime, la sincronización entre usuarios se interrumpe (los datos locales siguen funcionando)
-- **Sin autenticación fuerte**: el tópico de ntfy.sh funciona como contraseña ligera — cualquiera que lo conozca puede suscribirse
-- **Sin historial**: solo muestra el estado actual, no guarda registro de ocupación pasada
-- **Sin soporte mobile**: es una extensión de Chrome de escritorio únicamente
-- **Aviso de modo desarrollador**: Chrome muestra un popup al iniciar cuando hay extensiones sideloaded
-
----
-
-## Contribuir
-
-1. Forkeá el repositorio
-2. Creá una rama para tu feature: `git checkout -b feature/mi-mejora`
-3. Hacé tus cambios y verificá que la extensión carga sin errores en `chrome://extensions`
-4. Commiteá con un mensaje descriptivo
-5. Abrí un Pull Request
-
-Para probar cambios en el Content Script, recargá la extensión en `chrome://extensions` y refrescá la pestaña de Meet.
+- **Only reports rooms that someone on the team has open**: if nobody has a room's tab open, its status is "no data"
+- **Depends on Google Meet's DOM structure**: if Google changes the selectors, scraping may break (selectors are designed to be resilient, but this is not foolproof)
+- **ntfy.sh as the sole sync channel**: if ntfy.sh experiences downtime, cross-user sync is interrupted (local data still works)
+- **No strong authentication**: the ntfy.sh topic acts as a lightweight password — anyone who knows it can subscribe
+- **No history**: only shows current state, does not store past occupancy records
+- **No mobile support**: this is a desktop-only Chrome Extension
+- **Developer mode warning**: Chrome shows a popup on startup when sideloaded extensions are present
 
 ---
 
-## Licencia
+## Contributing
+
+1. Fork the repository
+2. Create a branch for your feature: `git checkout -b feature/my-improvement`
+3. Make your changes and verify that the extension loads without errors at `chrome://extensions`
+4. Commit with a descriptive message
+5. Open a Pull Request
+
+To test Content Script changes, reload the extension at `chrome://extensions` and refresh the Meet tab.
+
+---
+
+## License
 
 [MIT](LICENSE)
